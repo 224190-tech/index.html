@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Opinion Essay – Interactive Activity</title>
+<style>
+  :root {
+    --purple: #6B21A8;
+    --violet: #7C3AED;
+    --lavender: #EDE9FE;
+    --deep: #1E1B4B;
+    --amber: #F59E0B;
+    --green: #16A34A;
+    --red: #DC2626;
+    --mint: #DCFCE7;
+    --orange: #EA580C;
+    --white: #FFFFFF;
+    --offwhite: #F9FAFB;
+    --gray: #6B7280;
+    --lightg: #E5E7EB;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--deep);
+    color: var(--deep);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: linear-gradient(135deg, var(--deep) 0%, var(--violet) 100%);
+    color: white;
+    padding: 20px 24px 16px;
+    text-align: center;
+    position: relative;
+  }
+  .app-header h1 { font-size: clamp(18px, 4vw, 26px); font-weight: 800; letter-spacing: -0.5px; }
+  .app-header p  { font-size: clamp(12px, 2.5vw, 14px); opacity: 0.8; margin-top: 4px; }
+  .bc-logo { font-size: 13px; font-weight: bold; color: #FCD34D; opacity: 1; margin-top: 8px; letter-spacing: 1.5px; text-transform: uppercase; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { background: rgba(255,255,255,0.15); height: 6px; margin-top: 14px; border-radius: 3px; overflow:hidden; }
+  .progress-bar  { height: 6px; background: var(--amber); border-radius: 3px; transition: width 0.5s ease; }
+
+  /* ── STEP INDICATORS ── */
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: clamp(4px, 2vw, 12px);
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.06);
+    flex-wrap: wrap;
+  }
+  .step-dot {
+    display: flex; align-items: center; gap: 5px;
+    font-size: clamp(10px, 2vw, 12px);
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+    cursor: default;
+    white-space: nowrap;
+  }
+  .step-dot.active  { color: var(--amber); }
+  .step-dot.done    { color: rgba(255,255,255,0.8); }
+  .step-dot .dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+  }
+  .step-dot.active .dot  { background: var(--amber); color: var(--deep); }
+  .step-dot.done   .dot  { background: var(--green);  color: white; }
+
+  /* ── CONTENT AREA ── */
+  .content {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* ── SECTION CARD ── */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.35s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: clamp(16px, 4vw, 28px);
+    margin-bottom: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+  }
+
+  .section-title {
+    font-size: clamp(18px, 4vw, 24px);
+    font-weight: 800;
+    color: var(--deep);
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-subtitle {
+    font-size: clamp(12px, 2.5vw, 14px);
+    color: var(--gray);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-purple { background: var(--lavender); color: var(--violet); }
+  .badge-amber  { background: #FEF3C7; color: #92400E; }
+  .badge-green  { background: var(--mint); color: var(--green); }
+
+  /* ═══════════════════════════════════════
+     SECTION 0 – WELCOME
+  ═══════════════════════════════════════ */
+  .welcome-hero {
+    text-align: center;
+    padding: 20px 0 10px;
+  }
+  .welcome-hero .emoji { font-size: 64px; display: block; margin-bottom: 12px; }
+  .welcome-hero h2 { font-size: clamp(22px, 5vw, 32px); font-weight: 900; color: var(--deep); margin-bottom: 8px; }
+  .welcome-hero p  { font-size: clamp(13px, 2.5vw, 16px); color: var(--gray); max-width: 480px; margin: 0 auto 24px; line-height: 1.6; }
+
+  .step-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 20px 0 28px;
+  }
+  .step-card {
+    background: var(--offwhite);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+    border: 2px solid var(--lightg);
+  }
+  .step-card .num { font-size: 28px; font-weight: 900; color: var(--violet); }
+  .step-card .lbl { font-size: 11px; color: var(--gray); font-weight: 600; margin-top: 4px; }
+
+  /* ═══════════════════════════════════════
+     SECTION 1 – PREPARATION
+  ═══════════════════════════════════════ */
+  .prep-item {
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 2px solid var(--lightg);
+    background: var(--offwhite);
+  }
+  .prep-item p { font-size: clamp(13px, 2.5vw, 15px); color: var(--deep); margin-bottom: 10px; font-weight: 500; }
+  .prep-choices { display: flex; gap: 10px; flex-wrap: wrap; }
+  .choice-btn {
+    flex: 1; min-width: 110px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 2px solid var(--lightg);
+    background: white;
+    font-size: clamp(12px, 2.5vw, 14px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .choice-btn:hover { border-color: var(--violet); background: var(--lavender); }
+  .choice-btn.selected-choice { background: #3B82F6; color: white; border-color: #2563EB; }
+  .choice-btn.correct { background: var(--mint) !important; border-color: var(--green) !important; color: var(--green) !important; }
+  .choice-btn.wrong   { background: #FEE2E2 !important; border-color: var(--red) !important; color: var(--red) !important; }
+  .choice-btn:disabled { cursor: default; }
+  .prep-item .feedback { font-size: 12px; margin-top: 8px; font-weight: 600; min-height: 16px; }
+  .prep-item .feedback.ok  { color: var(--green); }
+  .prep-item .feedback.err { color: var(--red); }
+
+  /* ═══════════════════════════════════════
+     SECTION 2 – ESSAY READING
+  ═══════════════════════════════════════ */
+  .essay-box {
+    background: #F8F7FF;
+    border-radius: 12px;
+    border-left: 5px solid var(--violet);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .essay-title {
+    font-size: clamp(16px, 3vw, 20px);
+    font-weight: 800;
+    color: var(--deep);
+    text-align: center;
+    margin-bottom: 16px;
+    text-decoration: underline;
+  }
+  .essay-para { margin-bottom: 14px; font-size: clamp(13px, 2.5vw, 15px); line-height: 1.7; color: #333; }
+  .essay-para:last-child { margin-bottom: 0; }
+  mark.y  { background: #FEF08A; border-radius: 3px; padding: 0 2px; font-weight: 600; }
+  mark.g  { background: #D1FAE5; border-radius: 3px; padding: 0 2px; font-weight: 600; }
+  mark.o  { background: #FFEDD5; border-radius: 3px; padding: 0 2px; font-weight: 600; }
+
+  .para-label {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+  }
+  .label-intro   { background: var(--lavender); color: var(--violet); }
+  .label-body1   { background: #FEF3C7; color: #92400E; }
+  .label-body2   { background: var(--mint); color: var(--green); }
+  .label-concl   { background: #FFEDD5; color: var(--orange); }
+
+  /* ═══════════════════════════════════════
+     SECTION 3 – EXERCISE 1 (tick 6)
+  ═══════════════════════════════════════ */
+  .tick-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid var(--lightg);
+    background: var(--offwhite);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .tick-item:hover { border-color: var(--violet); background: var(--lavender); }
+  .tick-item.selected { border-color: var(--violet); background: var(--lavender); }
+  .tick-item.correct  { border-color: var(--green); background: var(--mint); cursor: default; }
+  .tick-item.wrong    { border-color: var(--red); background: #FEE2E2; cursor: default; }
+  .tick-item.missed   { border-color: var(--amber); background: #FFFBEB; cursor: default; }
+
+  .tick-box {
+    width: 24px; height: 24px;
+    border-radius: 5px;
+    border: 2px solid var(--lightg);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    background: white;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .tick-item.selected .tick-box { background: var(--violet); border-color: var(--violet); color: white; }
+  .tick-item.correct  .tick-box { background: var(--green);  border-color: var(--green);  color: white; }
+  .tick-item.wrong    .tick-box { background: var(--red);    border-color: var(--red);    color: white; }
+  .tick-item.missed   .tick-box { background: var(--amber);  border-color: var(--amber);  color: white; }
+
+  .tick-text { font-size: clamp(13px, 2.5vw, 15px); color: var(--deep); line-height: 1.5; }
+  .tick-count { font-size: 13px; color: var(--gray); margin-bottom: 14px; font-weight: 600; }
+  .tick-count span { color: var(--violet); font-weight: 800; }
+
+  /* ═══════════════════════════════════════
+     SECTION 4 – EXERCISE 2 (matching)
+  ═══════════════════════════════════════ */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 500px) { .match-grid { grid-template-columns: 1fr; } }
+  .match-col-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gray); margin-bottom: 8px; text-align: center; }
+
+  .phrase-chip {
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--lightg);
+    background: var(--offwhite);
+    font-size: clamp(12px, 2.5vw, 14px);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .phrase-chip:hover:not([disabled]) { border-color: var(--violet); background: var(--lavender); }
+  .phrase-chip.selected { border-color: var(--violet); background: var(--lavender); color: var(--violet); border-width: 3px; }
+  
+  /* Pairs dynamic coloring */
+  .pair-0 { background: #E0E7FF !important; border-color: #4F46E5 !important; color: #3730A3 !important; }
+  .pair-1 { background: #FCE7F3 !important; border-color: #DB2777 !important; color: #9D174D !important; }
+  .pair-2 { background: #FEF3C7 !important; border-color: #D97706 !important; color: #92400E !important; }
+  .pair-3 { background: #DCFCE7 !important; border-color: #16A34A !important; color: #166534 !important; }
+  .pair-4 { background: #E0F2FE !important; border-color: #0284C7 !important; color: #075985 !important; }
+  .pair-5 { background: #F3E8FF !important; border-color: #9333EA !important; color: #6B21A8 !important; }
+  .pair-6 { background: #FFE4E6 !important; border-color: #E11D48 !important; color: #9F1239 !important; }
+
+  /* Checking states */
+  .phrase-chip.correct { border-color: var(--green) !important; background: var(--mint) !important; color: var(--green) !important; cursor: default; pointer-events: none; }
+  .phrase-chip.wrong   { border-color: var(--red) !important; background: #FEE2E2 !important; color: var(--red) !important; }
+  .phrase-chip[disabled]{ opacity: 0.5; cursor: default; pointer-events: none; }
+
+  .match-score { font-size: 14px; color: var(--gray); font-weight: 600; margin-bottom: 10px; }
+  .match-score span { color: var(--green); font-weight: 800; }
+
+  /* ═══════════════════════════════════════
+     SECTION 5 – DISCUSSION
+  ═══════════════════════════════════════ */
+  .discussion-q {
+    background: linear-gradient(135deg, var(--deep), var(--violet));
+    color: white;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 14px;
+    font-size: clamp(15px, 3vw, 18px);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .prompt-card {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--lavender);
+    background: var(--offwhite);
+    margin-bottom: 8px;
+    font-size: clamp(13px, 2.5vw, 14px);
+    color: var(--deep);
+    line-height: 1.5;
+  }
+  .prompt-emoji { font-size: 22px; flex-shrink: 0; }
+
+  /* ═══════════════════════════════════════
+     SECTION 6 – WRITING
+  ═══════════════════════════════════════ */
+  .name-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--lightg);
+    font-size: 15px;
+    margin-bottom: 14px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .name-input:focus { border-color: var(--violet); }
+
+  .phrase-toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .phrase-tag {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: clamp(11px, 2vw, 13px);
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .phrase-tag:hover  { opacity: 0.85; transform: translateY(-1px); }
+  .phrase-tag.used   { opacity: 0.45; text-decoration: line-through; }
+
+  .writing-area {
+    width: 100%;
+    min-height: 160px;
+    padding: 14px;
+    border-radius: 10px;
+    border: 2px solid var(--lightg);
+    font-size: clamp(13px, 2.5vw, 15px);
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    font-family: inherit;
+    transition: border 0.2s;
+  }
+  .writing-area:focus { border-color: var(--violet); }
+
+  .word-count { font-size: 12px; color: var(--gray); margin-top: 6px; text-align: right; }
+  .phrases-used { font-size: 12px; color: var(--green); font-weight: 700; margin-top: 4px; }
+
+  /* ═══════════════════════════════════════
+     REPORT SECTION
+  ═══════════════════════════════════════ */
+  .report-header {
+    background: linear-gradient(135deg, var(--deep), var(--violet));
+    color: white;
+    border-radius: 16px 16px 0 0;
+    padding: 24px;
+    text-align: center;
+  }
+  .report-header h2 { font-size: clamp(20px, 4vw, 28px); font-weight: 900; }
+  .report-header p  { opacity: 0.8; margin-top: 6px; font-size: 14px; }
+
+  .report-body { background: white; border-radius: 0 0 16px 16px; padding: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); margin-bottom: 20px; }
+
+  .score-circle {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: var(--mint);
+    border: 5px solid var(--green);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .score-num { font-size: 36px; font-weight: 900; color: var(--green); line-height: 1; }
+  .score-lbl { font-size: 12px; color: var(--gray); font-weight: 600; }
+
+  .report-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--lightg);
+    font-size: clamp(13px, 2.5vw, 14px);
+  }
+  .report-row:last-child { border-bottom: none; }
+  .report-row .label { color: var(--gray); }
+  .report-row .value { font-weight: 800; color: var(--deep); }
+  .report-row .value.good { color: var(--green); }
+  .report-row .value.ok   { color: var(--amber); }
+  .report-row .value.low  { color: var(--red); }
+
+  .essay-report-box {
+    background: var(--offwhite);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+    border-left: 4px solid var(--violet);
+  }
+  .essay-report-box h4 { font-size: 13px; color: var(--violet); font-weight: 800; margin-bottom: 8px; }
+  .essay-report-box p  { font-size: clamp(13px, 2.5vw, 15px); color: var(--deep); line-height: 1.7; white-space: pre-wrap; }
+
+  .dl-btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--green), #059669);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    margin-top: 16px;
+    transition: opacity 0.2s;
+  }
+  .dl-btn:hover { opacity: 0.9; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: clamp(13px, 2.5vw, 15px);
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .btn-primary  { background: var(--violet); color: white; }
+  .btn-primary:hover  { background: var(--purple); }
+  .btn-amber    { background: var(--amber); color: white; }
+  .btn-amber:hover    { background: #D97706; }
+  .btn-green    { background: var(--green); color: white; }
+  .btn-green:hover    { background: #15803D; }
+  .btn-outline  { background: transparent; border: 2px solid var(--violet); color: var(--violet); }
+  .btn-outline:hover  { background: var(--lavender); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
+  .btn-row .btn { flex-shrink: 0; }
+
+  /* ── FEEDBACK TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--deep); color: white;
+    padding: 12px 24px; border-radius: 30px;
+    font-size: 14px; font-weight: 700;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 999; white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── REPORT BANNER ── */
+  .report-banner {
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+    display: none;
+  }
+  .report-banner.good { background: var(--mint); color: var(--green); }
+  .report-banner.ok   { background: #FEF3C7; color: #92400E; }
+  .report-banner.show { display: block; animation: fadeIn 0.3s ease; }
+
+  /* ── CONFETTI ANIMATION ── */
+  @keyframes fall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  .confetti-piece {
+    position: fixed;
+    z-index: 9999;
+    top: -10px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <h1>✍️ Opinion Essay – Interactive Activity</h1>
+  <p>Are video games a good way to keep fit?</p>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+  <div class="bc-logo">Miss Bassant</div>
+</div>
+
+<!-- STEP INDICATORS -->
+<div class="steps">
+  <div class="step-dot active" id="dot0"><div class="dot">🏠</div>Welcome</div>
+  <div class="step-dot" id="dot1"><div class="dot">1</div>Prep</div>
+  <div class="step-dot" id="dot2"><div class="dot">2</div>Essay</div>
+  <div class="step-dot" id="dot3"><div class="dot">3</div>Ex.1</div>
+  <div class="step-dot" id="dot4"><div class="dot">4</div>Ex.2</div>
+  <div class="step-dot" id="dot5"><div class="dot">5</div>Talk</div>
+  <div class="step-dot" id="dot6"><div class="dot">✍</div>Write</div>
+  <div class="step-dot" id="dot7"><div class="dot">📊</div>Report</div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+  <!-- ══════════ SECTION 0 – WELCOME ══════════ -->
+  <div class="section active" id="sec0">
+    <div class="card">
+      <div class="welcome-hero">
+        <span class="emoji">🎮</span>
+        <h2>Opinion Essay Practice</h2>
+        <p>Complete 4 interactive activities, join a discussion, write your own paragraph then download your personal report!</p>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label style="font-size:14px;font-weight:700;color:var(--deep);display:block;margin-bottom:8px;">👤 Enter your name first:</label>
+        <input type="text" id="studentName" class="name-input" placeholder="Your full name…" maxlength="60">
+      </div>
+
+      <div class="step-cards">
+        <div class="step-card"><div class="num">1</div><div class="lbl">🎮 Preparation</div></div>
+        <div class="step-card"><div class="num">2</div><div class="lbl">📖 Read Essay</div></div>
+        <div class="step-card"><div class="num">3</div><div class="lbl">☑️ Exercise 1</div></div>
+        <div class="step-card"><div class="num">4</div><div class="lbl">🔗 Exercise 2</div></div>
+        <div class="step-card"><div class="num">5</div><div class="lbl">💬 Discussion</div></div>
+        <div class="step-card"><div class="num">6</div><div class="lbl">✍️ Write!</div></div>
+      </div>
+
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-primary" onclick="startGame()">Let's Start! 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 1 – PREPARATION ══════════ -->
+  <div class="section" id="sec1">
+    <div class="card">
+      <div class="section-title">🎮 Preparation Task</div>
+      <div class="section-subtitle">Are these points about <strong>Video games</strong> or <strong>Sports</strong>? Click the correct answer for each!</div>
+
+      <div id="prepItems"></div>
+
+      <div class="report-banner" id="prepReport"></div>
+      <div class="btn-row">
+        <button class="btn btn-amber" id="checkPrepBtn" onclick="checkPrep()">Check Answers ✓</button>
+        <button class="btn btn-primary" id="nextPrepBtn" style="display:none" onclick="goTo(2)">Next: Read the Essay →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 2 – ESSAY ══════════ -->
+  <div class="section" id="sec2">
+    <div class="card">
+      <div class="section-title">📝 The Opinion Essay</div>
+      <div class="section-subtitle">Read the essay carefully. Notice the <mark class="y">opinion phrases</mark> and <mark class="g">linking words</mark> — they are highlighted for you!</div>
+
+      <div class="essay-box">
+        <div class="essay-title">Are video games a good way to keep fit?</div>
+
+        <div class="essay-para">
+          <span class="para-label label-intro">Introduction</span><br>
+          <mark class="y">Nowadays</mark>, many teenagers have got video consoles at home and they often like playing active video games. These are good for you for a number of reasons.
+        </div>
+
+        <div class="essay-para">
+          <span class="para-label label-body1">Body paragraph 1</span><br>
+          <mark class="g">First of all</mark>, <mark class="y">I think that</mark> active video games are a good way to keep fit. There are lots of different types of exercise you can do such as basketball, water-skiing and dance and, what's more, you can play them in the comfort of your own home. <mark class="y">In my opinion</mark>, these games are fun and interactive because you can play them with friends and, if you play online, you don't need to be in the same place as your friend to play.
+        </div>
+
+        <div class="essay-para">
+          <span class="para-label label-body2">Body paragraph 2</span><br>
+          <mark class="g">In addition</mark>, you can play them whenever you want. <mark class="o">Some people think</mark> that it's better to do exercise outside in the fresh air. Although this is true, it's actually difficult to play outside when it's raining or very hot so video games are a good alternative.
+        </div>
+
+        <div class="essay-para">
+          <span class="para-label label-concl">Conclusion</span><br>
+          <mark class="g">To sum up</mark>, <mark class="y">I believe that</mark> video games are a fun and social way to keep fit. I think they are a good option when you can't play outside and they might encourage people to do more exercise.
+        </div>
+      </div>
+
+      <div style="background:var(--offwhite);border-radius:10px;padding:14px;margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:800;color:var(--deep);margin-bottom:8px;">🔑 Key phrases used in this essay:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <span class="badge badge-purple">First of all</span>
+          <span class="badge badge-purple">In my opinion</span>
+          <span class="badge badge-purple">I think that</span>
+          <span class="badge badge-amber">In addition</span>
+          <span class="badge badge-amber">Some people think</span>
+          <span class="badge badge-green">To sum up</span>
+          <span class="badge badge-green">I believe that</span>
+          <span class="badge badge-purple">Nowadays</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goTo(1)">← Back</button>
+        <button class="btn btn-primary" onclick="goTo(3)">Next: Exercise 1 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 3 – EXERCISE 1 (TICK 6) ══════════ -->
+  <div class="section" id="sec3">
+    <div class="card">
+      <div class="section-title">☑️ Exercise 1 – Multiple Selection</div>
+      <div class="section-subtitle">Tick <strong>the six points</strong> which are mentioned in the essay. Choose carefully!</div>
+      <div class="tick-count">Selected: <span id="tickCount">0</span> / 6</div>
+
+      <div id="tickItems"></div>
+
+      <div class="report-banner" id="tickReport"></div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goTo(2)">← Back</button>
+        <button class="btn btn-amber" id="checkTickBtn" onclick="checkTick()">Check Answers ✓</button>
+        <button class="btn btn-primary" id="nextTickBtn" style="display:none" onclick="goTo(4)">Next: Exercise 2 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 4 – EXERCISE 2 (MATCHING) ══════════ -->
+  <div class="section" id="sec4">
+    <div class="card">
+      <div class="section-title">🔗 Exercise 2 – Match the Phrases</div>
+      <div class="section-subtitle">Select a phrase on the <strong>left</strong>, then select its match on the <strong>right</strong> to pair them up. When you are done, click Check Answers!</div>
+      <div class="match-score">Matched Pairs: <span id="matchCount">0</span> / 7</div>
+
+      <div class="match-grid">
+        <div>
+          <div class="match-col-title">📝 These phrases…</div>
+          <div id="leftPhrases"></div>
+        </div>
+        <div>
+          <div class="match-col-title">💡 …mean the same as:</div>
+          <div id="rightPhrases"></div>
+        </div>
+      </div>
+
+      <div class="report-banner" id="matchReport"></div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goTo(3)">← Back</button>
+        <button class="btn btn-amber" id="checkMatchBtn" onclick="checkMatch()">Check Answers ✓</button>
+        <button class="btn btn-primary" id="nextMatchBtn" style="display:none" onclick="goTo(5)">Next: Discussion →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 5 – DISCUSSION ══════════ -->
+  <div class="section" id="sec5">
+    <div class="card">
+      <div class="section-title">💬 Discussion Time!</div>
+      <div class="section-subtitle">Talk with a partner or think about your own answer before you write.</div>
+
+      <div class="discussion-q">🎮 Are video games really a good way to keep fit?<br><span style="font-size:0.85em;opacity:0.85">What do you think?</span></div>
+
+      <div class="prompt-card"><div class="prompt-emoji">🏃</div>Is exercise from video games as good as real outdoor sports?</div>
+      <div class="prompt-card"><div class="prompt-emoji">🤝</div>Can video games be a social activity? Give an example.</div>
+      <div class="prompt-card"><div class="prompt-emoji">⛅</div>When is it better to play video games instead of going outside?</div>
+      <div class="prompt-card"><div class="prompt-emoji">💡</div>Do you agree or disagree with the essay's conclusion? Why?</div>
+
+      <div style="background:var(--lavender);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13px;color:var(--violet);font-weight:600;">
+        💜 Remember to use opinion phrases: <em>I think that… / In my opinion… / I believe that… / Some people think…</em>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goTo(4)">← Back</button>
+        <button class="btn btn-primary" onclick="goTo(6)">Ready to Write! →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 6 – WRITING ══════════ -->
+  <div class="section" id="sec6">
+    <div class="card">
+      <div class="section-title">✍️ Your Writing Task</div>
+      <div class="section-subtitle">Write <strong>one opinion paragraph</strong> (4–6 sentences) answering the question. Use at least <strong>3 opinion phrases</strong> from the toolbar below.</div>
+
+      <div style="background:#F0FDF4;border-radius:10px;padding:14px;margin-bottom:14px;border-left:4px solid var(--green);">
+        <strong style="font-size:14px;color:var(--green);">📌 Task:</strong>
+        <p style="font-size:14px;color:var(--deep);margin-top:6px;line-height:1.6;">"I think video games are / are not a good way to keep fit because…"</p>
+      </div>
+
+      <div style="font-size:13px;font-weight:700;color:var(--deep);margin-bottom:8px;">👆 Click a phrase to insert it into your paragraph:</div>
+      <div class="phrase-toolbar" id="phraseToolbar"></div>
+
+      <textarea class="writing-area" id="writingArea" placeholder="Start writing your paragraph here…"></textarea>
+      <div class="word-count" id="wordCount">Words: 0</div>
+      <div class="phrases-used" id="phrasesUsed"></div>
+
+      <div class="report-banner" id="writeReport"></div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goTo(5)">← Back</button>
+        <button class="btn btn-green" onclick="generateReport()">Generate My Report 📊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ REPORT SECTION (SEC7) ══════════ -->
+  <div class="section" id="sec7">
+    <div class="report-header">
+      <h2>📊 Your Report</h2>
+      <p id="reportStudentName"></p>
+    </div>
+    <div class="report-body">
+      <div class="score-circle">
+        <div class="score-num" id="totalScore">—</div>
+        <div class="score-lbl">Total Score</div>
+      </div>
+
+      <div id="reportRows"></div>
+
+      <div class="essay-report-box">
+        <h4>✍️ YOUR OPINION PARAGRAPH:</h4>
+        <p id="reportEssay">—</p>
+      </div>
+
+      <div style="background:#FEF3C7;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13px;color:#92400E;font-weight:600;">
+        ⭐ <strong>Top Tips Reminder:</strong> Write in clear paragraphs. Use <em>First of all, In addition, To sum up</em> to structure your essay. Express your opinion with <em>I think, I believe, In my opinion.</em>
+      </div>
+
+      <button class="dl-btn" onclick="downloadReport()">⬇️ Download My Report (HTML)</button>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// AUDIO ENGINE (LOUD VOLUME)
+// ══════════════════════════════════════
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+
+function initAudio() {
+  if(!audioCtx) audioCtx = new AudioContext();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+}
+// Init on first interaction
+document.body.addEventListener('click', initAudio, {once:true});
+
+function playTone(f1, f2, type, dur, vol=1.5) {
+  if(!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(f1, audioCtx.currentTime);
+  if(f2) osc.frequency.exponentialRampToValueAtTime(f2, audioCtx.currentTime + dur);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + dur);
+}
+
+function playClick() { playTone(600, 800, 'sine', 0.1, 0.5); }
+function playCorrect() { playTone(523.25, 1046.50, 'sine', 0.3, 1.5); setTimeout(()=>playTone(1046.50, 1567.98, 'sine', 0.4, 1.5), 150); }
+function playWrong() { playTone(300, 150, 'sawtooth', 0.4, 1.5); }
+function playFanfare() {
+  [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+    setTimeout(() => playTone(f, f, 'square', 0.2, 1.5), i * 150);
+  });
+  setTimeout(() => playTone(1046.50, 1046.50, 'square', 0.6, 1.5), 600);
+}
+
+// ══════════════════════════════════════
+// CONFETTI CELEBRATION
+// ══════════════════════════════════════
+function createConfetti() {
+  const colors = ['#fce18a', '#ff726d', '#b48def', '#f4306d', '#16A34A', '#F59E0B'];
+  const container = document.createElement('div');
+  container.style.position = 'fixed';
+  container.style.top = '0'; container.style.left = '0';
+  container.style.width = '100vw'; container.style.height = '100vh';
+  container.style.pointerEvents = 'none';
+  container.style.zIndex = '9999';
+  container.style.overflow = 'hidden';
+  document.body.appendChild(container);
+
+  for (let i = 0; i < 100; i++) {
+    const conf = document.createElement('div');
+    conf.className = 'confetti-piece';
+    conf.style.width = Math.random() * 10 + 5 + 'px';
+    conf.style.height = Math.random() * 20 + 10 + 'px';
+    conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    conf.style.left = Math.random() * 100 + 'vw';
+    
+    const animDuration = Math.random() * 2.5 + 2;
+    const delay = Math.random() * 0.5;
+    
+    conf.style.animation = `fall ${animDuration}s linear ${delay}s forwards`;
+    container.appendChild(conf);
+  }
+  
+  setTimeout(() => container.remove(), 4000);
+}
+
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+const prepData = [
+  { text:"You can play basketball, water-ski or dance in your own room.", correct:"Video games" },
+  { text:"You can play them outside in the fresh air.", correct:"Sports" },
+  { text:"It's the best way to stay physically fit and healthy.", correct:"Sports" },
+  { text:"You can play them even when the weather is bad.", correct:"Video games" },
+  { text:"You can compete with people all over the world via the internet.", correct:"Video games" },
+];
+
+const tickData = [
+  { text:"There are a lot of different types of games.", correct:true },
+  { text:"Video games are fun to play with your friends.", correct:true },
+  { text:"Video games allow you to play many different sports.", correct:true },
+  { text:"You can compete with people all over the world via the internet.", correct:false },
+  { text:"Playing video games is the best way to stay physically fit and healthy.", correct:false },
+  { text:"It's better to do exercise outside in the fresh air.", correct:true },
+  { text:"You can play video games even when the weather is bad.", correct:true },
+  { text:"Playing sport is more intense exercise than playing video games.", correct:false },
+];
+
+const matchPairs = [
+  { left:"Today, …",           right:"Nowadays, …"       },
+  { left:"Firstly, …",         right:"First of all, …"   },
+  { left:"Also, …",            right:"In addition, …"    },
+  { left:"I think that …",     right:"I believe that …"  },
+  { left:"I don't think that …",right:"I disagree that …"},
+  { left:"Actually, …",        right:"In fact, …"        },
+  { left:"To sum up, …",       right:"In conclusion, …"  },
+];
+
+const opinionPhrases = [
+  { text:"First of all, …",      col:"#7C3AED", bg:"#EDE9FE" },
+  { text:"In my opinion, …",     col:"#EA580C", bg:"#FFEDD5" },
+  { text:"I think that …",       col:"#0369A1", bg:"#E0F2FE" },
+  { text:"In addition, …",       col:"#16A34A", bg:"#DCFCE7" },
+  { text:"Some people think …",  col:"#92400E", bg:"#FEF3C7" },
+  { text:"To sum up, …",         col:"#6B21A8", bg:"#EDE9FE" },
+  { text:"I believe that …",     col:"#EA580C", bg:"#FFEDD5" },
+];
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let currentSection = 0;
+let prepAnswers = {};
+let prepScore = 0;
+let tickSelected = new Set();
+let tickScore = 0, tickChecked = false;
+let writingText = "";
+let studentName = "";
+
+// Match State
+let matchPairsDict = {}; // Track which left idx is paired with which right idx
+let matchScore = 0;
+let matchChecked = false;
+let matchSelected = null;
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+function startGame() {
+  playClick();
+  studentName = document.getElementById('studentName').value.trim() || "Student";
+  buildPrep();
+  buildTick();
+  buildMatch();
+  buildWriting();
+  goTo(1);
+}
+
+function goTo(n) {
+  playClick();
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec' + n).classList.add('active');
+  currentSection = n;
+  updateProgress(n);
+  updateDots(n);
+  if (n === 7) showReport();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateProgress(n) {
+  const pct = Math.round((n / 7) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function updateDots(n) {
+  for (let i = 0; i <= 7; i++) {
+    const d = document.getElementById('dot' + i);
+    if (!d) continue;
+    d.classList.remove('active','done');
+    if (i === n) d.classList.add('active');
+    else if (i < n) d.classList.add('done');
+  }
+}
+
+function showToast(msg, ms=2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ══════════════════════════════════════
+// SECTION 1 – PREPARATION
+// ══════════════════════════════════════
+function buildPrep() {
+  const container = document.getElementById('prepItems');
+  container.innerHTML = '';
+  prepData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'prep-item';
+    div.innerHTML = `
+      <p>${i+1}. ${item.text}</p>
+      <div class="prep-choices">
+        <button class="choice-btn" id="prep_${i}_vg" onclick="selectPrep(${i},'Video games')">🎮 Video games</button>
+        <button class="choice-btn" id="prep_${i}_sp" onclick="selectPrep(${i},'Sports')">⚽ Sports</button>
+      </div>
+      <div class="feedback" id="prepFb_${i}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function selectPrep(i, choice) {
+  playClick();
+  prepAnswers[i] = choice;
+  const vgBtn = document.getElementById(`prep_${i}_vg`);
+  const spBtn = document.getElementById(`prep_${i}_sp`);
+  vgBtn.classList.remove('selected-choice');
+  spBtn.classList.remove('selected-choice');
+  if (choice === 'Video games') vgBtn.classList.add('selected-choice');
+  else spBtn.classList.add('selected-choice');
+}
+
+function checkPrep() {
+  if (Object.keys(prepAnswers).length < prepData.length) {
+    showToast('⚠️ Answer all 5 questions first!'); playWrong(); return;
+  }
+  prepScore = 0;
+  prepData.forEach((item, i) => {
+    const vgBtn = document.getElementById(`prep_${i}_vg`);
+    const spBtn = document.getElementById(`prep_${i}_sp`);
+    const fb    = document.getElementById(`prepFb_${i}`);
+    vgBtn.disabled = spBtn.disabled = true;
+    vgBtn.classList.remove('selected-choice'); spBtn.classList.remove('selected-choice');
+    
+    const chosen = prepAnswers[i];
+    if (chosen === item.correct) {
+      prepScore++;
+      const btn = chosen === 'Video games' ? vgBtn : spBtn;
+      btn.classList.add('correct');
+      fb.textContent = '✅ Correct!'; fb.className = 'feedback ok';
+    } else {
+      const wrongBtn   = chosen === 'Video games' ? vgBtn : spBtn;
+      const correctBtn = item.correct === 'Video games' ? vgBtn : spBtn;
+      wrongBtn.classList.add('wrong');
+      correctBtn.classList.add('correct');
+      fb.textContent = `❌ The answer is: ${item.correct}`; fb.className = 'feedback err';
+    }
+  });
+  
+  if (prepScore === 5) { playFanfare(); createConfetti(); }
+  else if (prepScore >= 3) { playCorrect(); createConfetti(); }
+  else { playWrong(); }
+
+  const rb = document.getElementById('prepReport');
+  rb.textContent = `Score: ${prepScore} / ${prepData.length} — ${prepScore===5?'Perfect! 🎉':prepScore>=3?'Good job! 👍':'Keep practising! 💪'}`;
+  rb.className = 'report-banner ' + (prepScore===5?'good':prepScore>=3?'ok':'good') + ' show';
+  document.getElementById('checkPrepBtn').style.display='none';
+  document.getElementById('nextPrepBtn').style.display='inline-block';
+}
+
+// ══════════════════════════════════════
+// SECTION 3 – EXERCISE 1
+// ══════════════════════════════════════
+function buildTick() {
+  const container = document.getElementById('tickItems');
+  container.innerHTML = '';
+  tickData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'tick-item';
+    div.id = 'tick_' + i;
+    div.onclick = () => toggleTick(i);
+    div.innerHTML = `
+      <div class="tick-box" id="tickBox_${i}"></div>
+      <div class="tick-text">${i+1}. ${item.text}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function toggleTick(i) {
+  if (tickChecked) return;
+  playClick();
+  if (tickSelected.has(i)) {
+    tickSelected.delete(i);
+    document.getElementById('tick_'+i).classList.remove('selected');
+    document.getElementById('tickBox_'+i).textContent = '';
+  } else {
+    if (tickSelected.size >= 6) { showToast('⚠️ You can only select 6 items!'); return; }
+    tickSelected.add(i);
+    document.getElementById('tick_'+i).classList.add('selected');
+    document.getElementById('tickBox_'+i).textContent = '✓';
+  }
+  document.getElementById('tickCount').textContent = tickSelected.size;
+}
+
+function checkTick() {
+  if (tickSelected.size !== 6) { showToast('⚠️ Select exactly 6 items!'); playWrong(); return; }
+  tickChecked = true; tickScore = 0;
+  tickData.forEach((item, i) => {
+    const el  = document.getElementById('tick_'+i);
+    const box = document.getElementById('tickBox_'+i);
+    el.classList.remove('selected');
+    if (item.correct && tickSelected.has(i)) {
+      el.classList.add('correct'); box.textContent='✓'; tickScore++;
+    } else if (!item.correct && tickSelected.has(i)) {
+      el.classList.add('wrong'); box.textContent='✗';
+    } else if (item.correct && !tickSelected.has(i)) {
+      el.classList.add('missed'); box.textContent='!';
+    }
+  });
+
+  if (tickScore === 5) { playFanfare(); createConfetti(); }
+  else if (tickScore >= 3) { playCorrect(); createConfetti(); }
+  else { playWrong(); }
+
+  const rb = document.getElementById('tickReport');
+  rb.textContent = `Score: ${tickScore} / 5 — ${tickScore===5?'All correct! 🎉':tickScore>=3?'Good effort! 👍':'Check the missed ones (!) 💪'}`;
+  rb.className = 'report-banner ' + (tickScore===5?'good':'ok') + ' show';
+  document.getElementById('checkTickBtn').style.display='none';
+  document.getElementById('nextTickBtn').style.display='inline-block';
+}
+
+// ══════════════════════════════════════
+// SECTION 4 – EXERCISE 2 (MATCHING) - UPDATED!
+// ══════════════════════════════════════
+const rightOrder = [...Array(matchPairs.length).keys()].sort(() => Math.random()-0.5);
+
+function buildMatch() {
+  const leftC  = document.getElementById('leftPhrases');
+  const rightC = document.getElementById('rightPhrases');
+  leftC.innerHTML = ''; rightC.innerHTML = '';
+
+  matchPairs.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'phrase-chip';
+    div.id = 'left_' + i;
+    div.textContent = p.left;
+    div.onclick = () => selectMatch('left', i);
+    div.style.marginBottom = '8px';
+    leftC.appendChild(div);
+  });
+
+  rightOrder.forEach(ri => {
+    const div = document.createElement('div');
+    div.className = 'phrase-chip';
+    div.id = 'right_' + ri;
+    div.textContent = matchPairs[ri].right;
+    div.onclick = () => selectMatch('right', ri);
+    div.style.marginBottom = '8px';
+    rightC.appendChild(div);
+  });
+}
+
+function selectMatch(side, idx) {
+  if (matchChecked) return;
+  playClick();
+  
+  if (side === 'left') {
+    // Clear standard "selected" blue highlight from all left items 
+    document.querySelectorAll('#leftPhrases .phrase-chip').forEach(el => el.classList.remove('selected'));
+    
+    // Highlight the one we just clicked
+    document.getElementById('left_' + idx).classList.add('selected');
+    matchSelected = idx;
+    
+  } else if (side === 'right') {
+    if (matchSelected === null) {
+      showToast('⚠️ Click a phrase on the left first!');
+      return;
+    }
+    
+    let leftIdx = matchSelected;
+    let rightIdx = idx;
+    
+    // Unpair any existing left item that was paired with this right item
+    for (let l in matchPairsDict) {
+      if (matchPairsDict[l] === rightIdx) {
+        delete matchPairsDict[l];
+        document.getElementById('left_' + l).className = 'phrase-chip';
+        break;
+      }
+    }
+    
+    // Unpair the previous right item that was paired with our selected left item
+    let oldRight = matchPairsDict[leftIdx];
+    if (oldRight !== undefined) {
+       document.getElementById('right_' + oldRight).className = 'phrase-chip';
+    }
+    
+    // Register the new pair!
+    matchPairsDict[leftIdx] = rightIdx;
+    
+    // Give them their unique matching color class (pair-0 up to pair-6)
+    document.getElementById('left_' + leftIdx).className = `phrase-chip pair-${leftIdx}`;
+    document.getElementById('right_' + rightIdx).className = `phrase-chip pair-${leftIdx}`;
+    
+    // Reset selection and count
+    matchSelected = null;
+    document.getElementById('matchCount').textContent = Object.keys(matchPairsDict).length;
+  }
+}
+
+function checkMatch() {
+  if (Object.keys(matchPairsDict).length < matchPairs.length) {
+     showToast('⚠️ Please pair up all 7 phrases first!');
+     playWrong();
+     return;
+  }
+  
+  matchChecked = true;
+  matchScore = 0;
+  
+  // Loop through all pairs and check if their IDs match
+  for (let leftIdx = 0; leftIdx < matchPairs.length; leftIdx++) {
+    let rightIdx = matchPairsDict[leftIdx];
+    let lEl = document.getElementById('left_' + leftIdx);
+    let rEl = document.getElementById('right_' + rightIdx);
+    
+    // Remove the pairing colors
+    lEl.className = 'phrase-chip';
+    rEl.className = 'phrase-chip';
+    
+    if (leftIdx === rightIdx) {
+      lEl.classList.add('correct');
+      rEl.classList.add('correct');
+      matchScore++;
+    } else {
+      lEl.classList.add('wrong');
+      rEl.classList.add('wrong');
+    }
+  }
+  
+  document.getElementById('matchCount').textContent = matchScore;
+  
+  if (matchScore === matchPairs.length) {
+    playFanfare(); createConfetti();
+  } else if (matchScore >= matchPairs.length / 2) {
+    playCorrect(); createConfetti();
+  } else {
+    playWrong();
+  }
+  
+  const rb = document.getElementById('matchReport');
+  rb.textContent = `Score: ${matchScore} / ${matchPairs.length} — ${matchScore === matchPairs.length ? 'Perfect!' : 'Keep practicing!'}`;
+  rb.className = 'report-banner ' + (matchScore === matchPairs.length ? 'good' : 'ok') + ' show';
+  
+  document.getElementById('checkMatchBtn').style.display = 'none';
+  document.getElementById('nextMatchBtn').style.display = 'inline-block';
+}
+
+// ══════════════════════════════════════
+// SECTION 6 – WRITING
+// ══════════════════════════════════════
+function buildWriting() {
+  const toolbar = document.getElementById('phraseToolbar');
+  toolbar.innerHTML = '';
+  opinionPhrases.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'phrase-tag';
+    btn.id = 'ptag_' + i;
+    btn.textContent = p.text;
+    btn.style.background = p.bg;
+    btn.style.color = p.col;
+    btn.style.borderColor = p.col;
+    btn.onclick = () => insertPhrase(i, p.text);
+    toolbar.appendChild(btn);
+  });
+
+  const ta = document.getElementById('writingArea');
+  ta.addEventListener('input', updateWriteStats);
+}
+
+function insertPhrase(i, text) {
+  playClick();
+  const ta = document.getElementById('writingArea');
+  const clean = text.replace(' …','');
+  const pos = ta.selectionStart;
+  const before = ta.value.substring(0, pos);
+  const after  = ta.value.substring(pos);
+  ta.value = before + clean + ' ' + after;
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = pos + clean.length + 1;
+  updateWriteStats();
+}
+
+function updateWriteStats() {
+  writingText = document.getElementById('writingArea').value;
+  // Word counter logic fixed: strictly counts words, ignoring spaces and new lines
+  const words = writingText.trim() === "" ? 0 : writingText.trim().split(/\s+/).length;
+  
+  document.getElementById('wordCount').textContent = 'Words: ' + words;
+
+  const used = opinionPhrases.filter(p => {
+    const clean = p.text.replace(' …','').toLowerCase();
+    return writingText.toLowerCase().includes(clean);
+  });
+  document.getElementById('phrasesUsed').textContent = used.length > 0
+    ? '✅ Phrases used (' + used.length + '): ' + used.map(p=>p.text.replace(' …','')).join(', ')
+    : '';
+}
+
+// ══════════════════════════════════════
+// REPORT
+// ══════════════════════════════════════
+function generateReport() {
+  writingText = document.getElementById('writingArea').value.trim();
+  if (!writingText) { showToast('⚠️ Please write your paragraph first!'); playWrong(); return; }
+  goTo(7);
+}
+
+function showReport() {
+  const name = studentName;
+  document.getElementById('reportStudentName').textContent = name + ' — ' + new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'});
+
+  const usedPhrases = opinionPhrases.filter(p => {
+    const clean = p.text.replace(' …','').toLowerCase();
+    return writingText.toLowerCase().includes(clean);
+  });
+  const words = writingText.trim() === "" ? 0 : writingText.trim().split(/\s+/).length;
+
+  const scores = [
+    { label:"🎮 Preparation Task",        max:5,  got:prepScore },
+    { label:"☑️ Exercise 1 (Tick 6)",    max:5,  got:tickScore },
+    { label:"🔗 Exercise 2 (Matching)",   max:7,  got:matchScore },
+    { label:"✍️ Opinion Phrases Used",   max:7,  got:usedPhrases.length },
+  ];
+
+  const totalGot = scores.reduce((a,s)=>a+s.got, 0);
+  const totalMax = scores.reduce((a,s)=>a+s.max, 0);
+  const pct = Math.round((totalGot/totalMax)*100);
+
+  document.getElementById('totalScore').textContent = pct + '%';
+
+  const rowsEl = document.getElementById('reportRows');
+  rowsEl.innerHTML = '';
+  scores.forEach(s => {
+    const cls = s.got/s.max >= 0.8 ? 'good' : s.got/s.max >= 0.5 ? 'ok' : 'low';
+    rowsEl.innerHTML += `
+      <div class="report-row">
+        <div class="label">${s.label}</div>
+        <div class="value ${cls}">${s.got} / ${s.max}</div>
+      </div>`;
+  });
+  rowsEl.innerHTML += `
+    <div class="report-row">
+      <div class="label">📝 Word Count</div>
+      <div class="value ${words>=30?'good':words>=15?'ok':'low'}">${words} words</div>
+    </div>
+    <div class="report-row" style="border-top:2px solid var(--lightg);margin-top:4px;padding-top:14px;">
+      <div class="label" style="font-weight:800;color:var(--deep);">🏆 TOTAL SCORE</div>
+      <div class="value ${pct>=80?'good':pct>=50?'ok':'low'}" style="font-size:20px">${totalGot} / ${totalMax} (${pct}%)</div>
+    </div>`;
+
+  document.getElementById('reportEssay').textContent = writingText;
+  
+  if(pct >= 80) { playFanfare(); createConfetti(); }
+  else if(pct >= 50) { playCorrect(); createConfetti(); }
+  else { playClick(); }
+}
+
+function downloadReport() {
+  playClick();
+  const name = studentName;
+  const usedPhrases = opinionPhrases.filter(p => {
+    const clean = p.text.replace(' …','').toLowerCase();
+    return writingText.toLowerCase().includes(clean);
+  });
+  const words = writingText.trim() === "" ? 0 : writingText.trim().split(/\s+/).length;
+  
+  const scores = [
+    { label:"Preparation Task",   max:5, got:prepScore },
+    { label:"Exercise 1 (Tick 6)",max:5, got:tickScore },
+    { label:"Exercise 2 (Match)", max:7, got:matchScore },
+    { label:"Opinion Phrases",    max:7, got:usedPhrases.length },
+  ];
+  const totalGot = scores.reduce((a,s)=>a+s.got, 0);
+  const totalMax = scores.reduce((a,s)=>a+s.max, 0);
+  const pct = Math.round((totalGot/totalMax)*100);
+  const dateStr = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>Opinion Essay Report – ${name}</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:680px;margin:40px auto;padding:24px;color:#1E1B4B;}
+  h1{color:#7C3AED;font-size:26px;} h2{color:#1E1B4B;font-size:18px;border-bottom:2px solid #EDE9FE;padding-bottom:6px;margin-top:24px;}
+  .meta{color:#6B7280;font-size:14px;margin-bottom:20px;}
+  table{width:100%;border-collapse:collapse;margin:12px 0;}
+  td,th{padding:10px 14px;border:1px solid #E5E7EB;font-size:14px;text-align:left;}
+  th{background:#EDE9FE;color:#7C3AED;font-weight:800;}
+  .total{font-size:18px;font-weight:900;color:#16A34A;}
+  .essay{background:#F9FAFB;border-left:4px solid #7C3AED;padding:16px;border-radius:8px;margin-top:12px;line-height:1.8;white-space:pre-wrap;font-size:15px;}
+  .tip{background:#DCFCE7;border-radius:8px;padding:12px 16px;font-size:13px;color:#166534;margin-top:16px;}
+  .footer{text-align:center;color:#9CA3AF;font-size:11px;margin-top:32px;border-top:1px solid #E5E7EB;padding-top:14px;}
+</style></head><body>
+<h1>📊 Opinion Essay – Student Report</h1>
+<div class="meta">Student: <strong>${name}</strong> &nbsp;|&nbsp; Date: ${dateStr} &nbsp;|&nbsp; Topic: Are video games a good way to keep fit?</div>
+<h2>📈 Scores</h2>
+<table>
+  <tr><th>Activity</th><th>Score</th></tr>
+  ${scores.map(s=>`<tr><td>${s.label}</td><td>${s.got} / ${s.max}</td></tr>`).join('')}
+  <tr><td>Word Count</td><td>${words} words</td></tr>
+  <tr><td><strong>TOTAL</strong></td><td class="total">${totalGot} / ${totalMax} &nbsp; (${pct}%)</td></tr>
+</table>
+<h2>💬 Opinion Phrases Used</h2>
+<p style="font-size:14px;color:#374151;">${usedPhrases.length>0 ? usedPhrases.map(p=>p.text.replace(' …','')).join(', ') : 'None detected – remember to use phrases like: First of all, In my opinion, I believe that…'}</p>
+<h2>✍️ Student's Opinion Paragraph</h2>
+<div class="essay">${writingText}</div>
+<div class="tip">⭐ <strong>Top Tip:</strong> Write in clear paragraphs. Use <em>First of all, In addition, To sum up</em> to structure your essay. Express your opinion with <em>I think, I believe, In my opinion.</em></div>
+<div class="footer">Miss Bassant · B1 Writing Skills · © 2024</div>
+</body></html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = `Opinion_Essay_Report_${name.replace(/\s+/g,'_')}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ Report downloaded!', 2500);
+}
+</script>
+</body>
+</html>
